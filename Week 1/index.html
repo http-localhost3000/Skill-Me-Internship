@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Breeze is a calm weather app: search for a city, see current conditions and plan the week with a 7-day forecast.">
+  <meta name="theme-color" content="#cfe1f6">
+  <title>Breeze · Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- One emoji font for every platform. Falls back to system emoji when offline. -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app">
+
+    <header class="app-header">
+      <h1 class="brand">
+        <span class="brand-mark" aria-hidden="true">☀️</span>
+        <span class="brand-name">Breeze</span>
+      </h1>
+
+      <!-- Search: a labelled text input and a submit button -->
+      <form class="search-form" role="search">
+        <label class="search-label" for="city-input">Search for a city</label>
+        <div class="search-field">
+          <span class="search-icon" aria-hidden="true">🔍️</span>
+          <input
+            class="search-input"
+            id="city-input"
+            name="city"
+            type="search"
+            placeholder="Bengaluru, Mumbai, Delhi…"
+            autocomplete="off"
+          >
+          <button class="search-button" type="submit">Search</button>
+        </div>
+      </form>
+    </header>
+
+    <main class="app-main">
+
+      <!-- Current weather: city, temperature, conditions, wind and humidity -->
+      <section class="current" aria-labelledby="current-title">
+        <h2 class="section-title" id="current-title">Current weather</h2>
+        <article class="current-card">
+          <span class="current-icon" aria-hidden="true">⛅</span>
+          <div class="current-details">
+            <h3 class="current-city">Bengaluru</h3>
+            <p class="current-date">Friday, 4 December</p>
+            <p class="current-temp">26<span class="current-unit">°C</span></p>
+            <p class="current-condition">Partly cloudy</p>
+            <p class="current-range">
+              <span>H 27°</span>
+              <span aria-hidden="true">·</span>
+              <span>L 16°</span>
+            </p>
+          </div>
+          <dl class="current-stats">
+            <div class="stat">
+              <dt class="stat-label"><span class="stat-icon" aria-hidden="true">🌬️</span>Wind</dt>
+              <dd class="stat-value">11 km/h</dd>
+            </div>
+            <div class="stat">
+              <dt class="stat-label"><span class="stat-icon" aria-hidden="true">💧</span>Humidity</dt>
+              <dd class="stat-value">64%</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <!-- 7-day forecast: every day shares the same .forecast-card class -->
+      <section class="forecast" aria-labelledby="forecast-title">
+        <h2 class="section-title" id="forecast-title">7-day forecast</h2>
+        <ul class="forecast-row">
+          <li class="forecast-card forecast-card--today">
+            <span class="forecast-day"><abbr title="Friday">Fri</abbr></span>
+            <span class="forecast-icon" role="img" aria-label="Partly cloudy">⛅</span>
+            <span class="forecast-temps">
+              <span class="forecast-high">27°</span>
+              <span class="forecast-low">16°</span>
+            </span>
+          </li>
+          <li class="forecast-card">
+            <span class="forecast-day"><abbr title="Saturday">Sat</abbr></span>
+            <span class="forecast-icon" role="img" aria-label="Mostly sunny">🌤️</span>
+            <span class="forecast-temps">
+              <span class="forecast-high">28°</span>
+              <span class="forecast-low">16°</span>
+            </span>
+          </li>
+          <li class="forecast-card">
+            <span class="forecast-day"><abbr title="Sunday">Sun</abbr></span>
+            <span class="forecast-icon" role="img" aria-label="Sunny">☀️</span>
+            <span class="forecast-temps">
+              <span class="forecast-high">26°</span>
+              <span class="forecast-low">15°</span>
+            </span>
+          </li>
+          <li class="forecast-card">
+            <span class="forecast-day"><abbr title="Monday">Mon</abbr></span>
+            <span class="forecast-icon" role="img" aria-label="Foggy">🌫️</span>
+            <span class="forecast-temps">
+              <span class="forecast-high">25°</span>
+              <span class="forecast-low">14°</span>
+            </span>
+          </li>
+          <li class="forecast-card">
+            <span class="forecast-day"><abbr title="Tuesday">Tue</abbr></span>
+            <span class="forecast-icon" role="img" aria-label="Cloudy">☁️</span>
+            <span class="forecast-temps">
+              <span class="forecast-high">25°</span>
+              <span class="forecast-low">15°</span>
+            </span>
+          </li>
+          <li class="forecast-card">
+            <span class="forecast-day"><abbr title="Wednesday">Wed</abbr></span>
+            <span class="forecast-icon" role="img" aria-label="Sunny">☀️</span>
+            <span class="forecast-temps">
+              <span class="forecast-high">27°</span>
+              <span class="forecast-low">16°</span>
+            </span>
+          </li>
+          <li class="forecast-card">
+            <span class="forecast-day"><abbr title="Thursday">Thu</abbr></span>
+            <span class="forecast-icon" role="img" aria-label="Mostly sunny">🌤️</span>
+            <span class="forecast-temps">
+              <span class="forecast-high">27°</span>
+              <span class="forecast-low">15°</span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>Sample data for layout preview · live forecasts are coming soon.</p>
+    </footer>
+
+  </div>
+</body>
+</html>
