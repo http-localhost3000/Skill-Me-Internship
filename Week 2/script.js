@@ -151,6 +151,7 @@ function renderForecast(days) {
   for (const day of days) {
     const card = document.createElement('li');
     card.className = 'forecast-card';
+    card.setAttribute('role', 'listitem');   // keeps list meaning despite the flex layout
 
     // The day matching the current weather's date is "today"
     if (day.date === sampleWeather.current.date) {
@@ -163,8 +164,12 @@ function renderForecast(days) {
       <span class="forecast-day"><abbr title="${formatWeekdayLong(day.date)}">${formatWeekday(day.date)}</abbr></span>
       <span class="forecast-icon" role="img" aria-label="${day.condition}">${getWeatherEmoji(day.condition)}</span>
       <span class="forecast-temps">
-        <span class="forecast-high">${formatTemp(day.highC)}°</span>
-        <span class="forecast-low">${formatTemp(day.lowC)}°</span>
+        <span class="forecast-high">
+          <span class="sr-only">High </span>${formatTemp(day.highC)}°
+        </span>
+        <span class="forecast-low">
+          <span class="sr-only">Low </span>${formatTemp(day.lowC)}°
+        </span>
       </span>
     `;
 
@@ -184,8 +189,66 @@ function render() {
    -------------------------------------------------------------------------- */
 
 const unitButtons = document.querySelectorAll('.unit-button');
+const unitToggle = document.querySelector('.unit-toggle');
+
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Count the displayed number from its current value up/down to the new one,
+// so a unit change feels like one smooth motion instead of a hard swap.
+function tweenTemp(element, to, prefix = '', suffix = '°') {
+  const from = parseInt(element.textContent.replace(/[^0-9-]/g, ''), 10);
+  if (Number.isNaN(from) || from === to || prefersReducedMotion()) {
+    element.textContent = `${prefix}${to}${suffix}`;
+    return;
+  }
+
+  const duration = 500;
+  const start = performance.now();
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+  function frame(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const value = Math.round(from + (to - from) * easeOut(t));
+    element.textContent = `${prefix}${value}${suffix}`;
+    if (t < 1) requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+// A tiny fade for elements whose text just changed (the °C ⇄ °F label)
+function pulse(element) {
+  if (!element.animate || prefersReducedMotion()) return;
+  element.animate(
+    [{ opacity: 0.35, transform: 'translateY(2px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 280, easing: 'ease-out' }
+  );
+}
+
+// Re-render every unit-dependent value — the same job render() does for
+// temperatures, but the numbers tween to their targets instead of snapping.
+// Starting each tween from the currently displayed number also means that
+// toggling mid-animation simply retargets, it never jumps.
+function animateUnitChange() {
+  unitElement.textContent = unitLabel();
+  pulse(unitElement);
+
+  tweenTemp(tempValueElement, formatTemp(sampleWeather.current.tempC), '', '');
+  tweenTemp(rangeHighElement, formatTemp(sampleWeather.current.highC), 'H ');
+  tweenTemp(rangeLowElement, formatTemp(sampleWeather.current.lowC), 'L ');
+
+  const cards = forecastRowElement.querySelectorAll('.forecast-card');
+  sampleWeather.daily.forEach((day, index) => {
+    const card = cards[index];
+    if (!card) return;
+    tweenTemp(card.querySelector('.forecast-high'), formatTemp(day.highC));
+    tweenTemp(card.querySelector('.forecast-low'), formatTemp(day.lowC));
+  });
+}
 
 function updateUnitToggle() {
+  unitToggle.dataset.active = unit;
   for (const button of unitButtons) {
     const isActive = button.dataset.unit === unit;
     button.classList.toggle('unit-button--active', isActive);
@@ -198,7 +261,7 @@ for (const button of unitButtons) {
     if (button.dataset.unit === unit) return;
     unit = button.dataset.unit;
     updateUnitToggle();
-    render();   // every temperature on the page is re-rendered in the new unit
+    animateUnitChange();   // every temperature re-renders, smoothly
   });
 }
 
@@ -213,8 +276,10 @@ const searchField = document.querySelector('.search-field');
 const searchError = document.querySelector('#search-error');
 
 function showSearchError(message) {
-  searchError.textContent = message;
+  searchError.querySelector('.search-error-text').textContent = message;
   searchError.hidden = false;
+  searchField.classList.remove('search-field--error');
+  void searchField.offsetWidth;   // force a reflow so the shake replays on every failed submit
   searchField.classList.add('search-field--error');
   searchInput.focus();
 }
@@ -235,7 +300,8 @@ searchForm.addEventListener('submit', (event) => {
   }
 
   clearSearchError();
-  sampleWeather.current.city = city;
+  // Capitalize first letter only, lowercase the rest
+  sampleWeather.current.city = city.charAt(0).toUpperCase() + city.slice(1).toLowerCase();
   render();   // same re-render path the unit toggle uses
   searchInput.value = '';
 });
@@ -248,4 +314,5 @@ searchInput.addEventListener('input', clearSearchError);
    First paint
    -------------------------------------------------------------------------- */
 
+updateUnitToggle();
 render();

@@ -139,6 +139,19 @@ body[data-condition='rainy'] {
   background-color: var(--color-primary-soft);
 }
 
+/* Visually hidden, but still read aloud by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 
 /* 3. App layout
    -------------------------------------------------------------------------- */
@@ -203,9 +216,17 @@ body[data-condition='rainy'] {
   height: 44px;
   font-family: var(--font-emoji);
   font-size: 24px;
+  line-height: 1;
   border-radius: var(--radius-sm);
   background: linear-gradient(145deg, #eaf3ff, #cfe0fb);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 20px -12px rgba(31, 78, 160, 0.5);
+}
+
+.brand-mark-glyph {
+  display: block;
+  line-height: 1;
+  margin-top: -3px;
+  margin-left: -1px;
 }
 
 .search-form {
@@ -377,6 +398,7 @@ body[data-condition='rainy'] {
 }
 
 .unit-toggle {
+  position: relative;
   display: flex;
   gap: 2px;
   margin-bottom: 14px;   /* lines the pill up with the big number's baseline */
@@ -387,7 +409,29 @@ body[data-condition='rainy'] {
   box-shadow: inset 0 1px 2px rgba(22, 35, 58, 0.06);
 }
 
+/* Sliding blue background that moves behind the active button */
+.unit-toggle-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 4px);
+  height: calc(100% - 6px);
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-button);
+  transition: transform var(--duration-base) var(--ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Slide to the right when °F is active */
+.unit-toggle[data-active="f"] .unit-toggle-slider {
+  transform: translateX(calc(100% + 2px));
+}
+
 .unit-button {
+  position: relative;
+  z-index: 1;
   padding: 5px 14px;
   font: inherit;
   font-size: var(--text-sm);
@@ -397,7 +441,7 @@ body[data-condition='rainy'] {
   border: 0;
   border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+  transition: color var(--duration-base) var(--ease-out);
 }
 
 .unit-button:hover {
@@ -412,19 +456,62 @@ body[data-condition='rainy'] {
 .unit-button--active,
 .unit-button--active:hover {
   color: var(--color-on-primary);
-  background: var(--color-primary);
-  box-shadow: var(--shadow-button);
 }
 
-/* Inline error message for the search form */
+/* Inline error message for the search form. The outer line always takes
+   its own full row (forcing the wrap); the chip inside hugs its content. */
 .search-error {
+  flex: 0 0 100%;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.search-error[hidden] {
+  display: none;   /* display:flex would override the hidden attribute */
+}
+
+@media (min-width: 760px) {
+  .search-form {
+    flex-wrap: wrap;
+  }
+
+  .search-error {
+    justify-content: flex-end;   /* hug the field's right edge on desktop */
+  }
+}
+
+.search-error-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 12px;
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid rgba(192, 53, 64, 0.25);
+  border-radius: var(--radius-pill);
+  animation: error-in 240ms var(--ease-out);
 }
 
 .search-field--error {
   border-color: var(--color-danger);
+  animation: shake 360ms var(--ease-out);
+}
+
+@keyframes error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes shake {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
 }
 
 .search-field--error:focus-within {
@@ -558,6 +645,7 @@ body[data-condition='rainy'] {
 }
 
 .forecast-card {
+  position: relative;   /* contains the .sr-only labels so they can't widen the page */
   display: flex;
   flex: 1 0 var(--forecast-card-min);
   flex-direction: column;

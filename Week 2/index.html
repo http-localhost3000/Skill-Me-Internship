@@ -18,7 +18,7 @@
 
     <header class="app-header">
       <h1 class="brand">
-        <span class="brand-mark" aria-hidden="true">☀️</span>
+        <span class="brand-mark" aria-hidden="true"><span class="brand-mark-glyph">☀️</span></span>
         <span class="brand-name">Breeze</span>
       </h1>
 
@@ -38,7 +38,16 @@
           >
           <button class="search-button" type="submit">Search</button>
         </div>
-        <p class="search-error" id="search-error" role="alert" hidden></p>
+        <div class="search-error" id="search-error" role="alert" hidden>
+          <p class="search-error-chip">
+            <svg class="search-error-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span class="search-error-text"></span>
+          </p>
+        </div>
       </form>
     </header>
 
@@ -58,6 +67,7 @@
                 <span class="current-temp-value"></span><span class="current-unit"></span>
               </p>
               <div class="unit-toggle" role="group" aria-label="Temperature unit">
+                <span class="unit-toggle-slider" aria-hidden="true"></span>
                 <button class="unit-button unit-button--active" data-unit="c" type="button" aria-pressed="true">°C</button>
                 <button class="unit-button" data-unit="f" type="button" aria-pressed="false">°F</button>
               </div>
