@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Breeze is a calm weather app: search for a city, see current conditions and plan the week with a 7-day forecast.">
+  <meta name="theme-color" content="#cfe1f6">
+  <title>Breeze · Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- One emoji font for every platform. Falls back to system emoji when offline. -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app">
+
+    <header class="app-header">
+      <h1 class="brand">
+        <span class="brand-mark" aria-hidden="true">☀️</span>
+        <span class="brand-name">Breeze</span>
+      </h1>
+
+      <!-- Search: a labelled text input and a submit button.
+           JavaScript fills in what the button does this week. -->
+      <form class="search-form" role="search">
+        <label class="search-label" for="city-input">Search for a city</label>
+        <div class="search-field">
+          <span class="search-icon" aria-hidden="true">🔍️</span>
+          <input
+            class="search-input"
+            id="city-input"
+            name="city"
+            type="search"
+            placeholder="Bengaluru, Mumbai, Delhi…"
+            autocomplete="off"
+          >
+          <button class="search-button" type="submit">Search</button>
+        </div>
+      </form>
+    </header>
+
+    <main class="app-main">
+
+      <!-- Current weather: an empty shell — every value is filled by
+           renderCurrent() in script.js from the sampleWeather object -->
+      <section class="current" aria-labelledby="current-title">
+        <h2 class="section-title" id="current-title">Current weather</h2>
+        <article class="current-card">
+          <span class="current-icon" aria-hidden="true"></span>
+          <div class="current-details">
+            <h3 class="current-city"></h3>
+            <p class="current-date"></p>
+            <p class="current-temp">
+              <span class="current-temp-value"></span><span class="current-unit"></span>
+            </p>
+            <p class="current-condition"></p>
+            <p class="current-range">
+              <span class="range-high"></span>
+              <span aria-hidden="true">·</span>
+              <span class="range-low"></span>
+            </p>
+          </div>
+          <dl class="current-stats">
+            <div class="stat">
+              <dt class="stat-label"><span class="stat-icon" aria-hidden="true">🌬️</span>Wind</dt>
+              <dd class="stat-value wind-value"></dd>
+            </div>
+            <div class="stat">
+              <dt class="stat-label"><span class="stat-icon" aria-hidden="true">💧</span>Humidity</dt>
+              <dd class="stat-value humidity-value"></dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <!-- 7-day forecast: no cards in the HTML any more — renderForecast()
+           in script.js creates all seven from data -->
+      <section class="forecast" aria-labelledby="forecast-title">
+        <h2 class="section-title" id="forecast-title">7-day forecast</h2>
+        <ul class="forecast-row" id="forecast-row"></ul>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>Rendered from sample data · live forecasts are coming soon.</p>
+    </footer>
+
+  </div>
+</body>
+</html>
