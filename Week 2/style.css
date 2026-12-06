@@ -34,6 +34,9 @@
   --color-primary-soft: rgba(47, 111, 228, 0.12);
   --color-on-primary: #ffffff;
 
+  --color-danger: #c03540;
+  --color-danger-soft: rgba(192, 53, 64, 0.12);
+
   /* Spacing (4px scale) */
   --space-1: 4px;
   --space-2: 8px;
@@ -110,6 +113,26 @@ dl,
 dd,
 ul {
   margin: 0;
+}
+
+/* Condition themes (stretch goal): the page sky changes with the current
+   condition. script.js sets data-condition on <body> when it renders. */
+body[data-condition='sunny'] {
+  --color-sky-top: #ffe4b8;
+  --color-sky-bottom: #fff7ea;
+  --color-sun-glow: rgba(255, 178, 87, 0.55);
+}
+
+body[data-condition='cloudy'] {
+  --color-sky-top: #ccd7e3;
+  --color-sky-bottom: #f3f6fa;
+  --color-sun-glow: rgba(255, 206, 140, 0.25);
+}
+
+body[data-condition='rainy'] {
+  --color-sky-top: #9fb3c9;
+  --color-sky-bottom: #e2eaf2;
+  --color-sun-glow: rgba(174, 194, 215, 0.4);
 }
 
 ::selection {
@@ -343,6 +366,70 @@ ul {
   vertical-align: 1em;
   letter-spacing: 0;
   color: var(--color-text-muted);
+}
+
+/* The °C/°F switch sits beside the big temperature */
+.temp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+}
+
+.unit-toggle {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 14px;   /* lines the pill up with the big number's baseline */
+  padding: 3px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 1px 2px rgba(22, 35, 58, 0.06);
+}
+
+.unit-button {
+  padding: 5px 14px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.unit-button:hover {
+  color: var(--color-text);
+}
+
+.unit-button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.unit-button--active,
+.unit-button--active:hover {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-button);
+}
+
+/* Inline error message for the search form */
+.search-error {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-danger);
+}
+
+.search-field--error {
+  border-color: var(--color-danger);
+}
+
+.search-field--error:focus-within {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 4px var(--color-danger-soft), var(--shadow-card);
 }
 
 .current-condition {

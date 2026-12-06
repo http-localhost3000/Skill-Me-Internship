@@ -53,6 +53,21 @@ function getWeatherEmoji(condition) {
   return conditionEmoji[key] ?? '🌤️';
 }
 
+// Map a condition to a background theme for the page sky (stretch goal)
+const conditionThemes = {
+  'sunny': 'sunny',
+  'mostly sunny': 'sunny',
+  'partly cloudy': 'cloudy',
+  'cloudy': 'cloudy',
+  'fog': 'cloudy',
+  'rain': 'rainy',
+};
+
+function applyConditionTheme(condition) {
+  const key = condition.toLowerCase().trim();
+  document.body.dataset.condition = conditionThemes[key] ?? 'cloudy';
+}
+
 function toFahrenheit(celsius) {
   return Math.round((celsius * 9) / 5 + 32);
 }
@@ -158,9 +173,75 @@ function renderForecast(days) {
 }
 
 function render() {
+  applyConditionTheme(sampleWeather.current.condition);
   renderCurrent(sampleWeather);
   renderForecast(sampleWeather.daily);
 }
+
+
+/* --------------------------------------------------------------------------
+   Unit toggle (°C / °F)
+   -------------------------------------------------------------------------- */
+
+const unitButtons = document.querySelectorAll('.unit-button');
+
+function updateUnitToggle() {
+  for (const button of unitButtons) {
+    const isActive = button.dataset.unit === unit;
+    button.classList.toggle('unit-button--active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  }
+}
+
+for (const button of unitButtons) {
+  button.addEventListener('click', () => {
+    if (button.dataset.unit === unit) return;
+    unit = button.dataset.unit;
+    updateUnitToggle();
+    render();   // every temperature on the page is re-rendered in the new unit
+  });
+}
+
+
+/* --------------------------------------------------------------------------
+   Search: update the city from the form, reject empty input
+   -------------------------------------------------------------------------- */
+
+const searchForm = document.querySelector('.search-form');
+const searchInput = document.querySelector('.search-input');
+const searchField = document.querySelector('.search-field');
+const searchError = document.querySelector('#search-error');
+
+function showSearchError(message) {
+  searchError.textContent = message;
+  searchError.hidden = false;
+  searchField.classList.add('search-field--error');
+  searchInput.focus();
+}
+
+function clearSearchError() {
+  searchError.textContent = '';
+  searchError.hidden = true;
+  searchField.classList.remove('search-field--error');
+}
+
+searchForm.addEventListener('submit', (event) => {
+  event.preventDefault();   // no page reload — we update the card in place
+
+  const city = searchInput.value.trim();
+  if (!city) {
+    showSearchError('Type a city name first — try “Bengaluru” or “Mumbai”.');
+    return;
+  }
+
+  clearSearchError();
+  sampleWeather.current.city = city;
+  render();   // same re-render path the unit toggle uses
+  searchInput.value = '';
+});
+
+// As soon as the visitor starts typing again, the error goes away
+searchInput.addEventListener('input', clearSearchError);
 
 
 /* --------------------------------------------------------------------------
