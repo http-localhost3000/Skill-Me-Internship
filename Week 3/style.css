@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Breeze — weather app stylesheet (Week 1: static layout)
+   Breeze — weather app stylesheet (Week 3: live weather data)
 
    1. Design tokens
    2. Base
@@ -7,7 +7,8 @@
    4. Header and search
    5. Current weather
    6. Forecast
-   7. Motion
+   7. Live-data states
+   8. Motion
    ========================================================================== */
 
 
@@ -76,6 +77,7 @@
   /* Layout */
   --container-max: 60rem;   /* 960px */
   --forecast-card-min: 108px;
+  --forecast-row-height: 193px;   /* one card (173px tall) plus the row's own padding */
 }
 
 
@@ -310,6 +312,65 @@ body[data-condition='rainy'] {
 .search-button:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+/* Secondary action beside the field: ask the browser for coordinates and
+   skip the geocoding step (Week 3 stretch goal). Quiet, so Search stays
+   the visual primary. */
+.search-actions {
+  display: flex;
+}
+
+.location-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+}
+
+.location-button:hover {
+  background: rgba(47, 111, 228, 0.2);
+}
+
+.location-button:active {
+  transform: scale(0.97);
+}
+
+.location-button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.location-icon {
+  font-family: var(--font-emoji);
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Both actions sit still while a request is running */
+.search-button:disabled,
+.location-button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* Loading line for the live requests. It always reserves its own full row
+   so the layout doesn't jump when the message appears. */
+.app-status {
+  flex: 1 1 100%;
+  min-height: 1.3em;
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--color-text-muted);
 }
 
 /* Wide screens: search on one row, filling the line when it wraps below the brand */
@@ -614,10 +675,15 @@ body[data-condition='rainy'] {
 /* 6. Forecast
    -------------------------------------------------------------------------- */
 /* The side padding gives the cards' shadows room inside the scroll area.
-   Negative margins cancel it so the row stays aligned with the card above. */
+   Negative margins cancel it so the row stays aligned with the card above.
+
+   The row keeps its full height even before the cards exist: they are
+   built by JavaScript a moment after first paint, and without a reserved
+   height the whole page would jump when they arrive. */
 .forecast-row {
   display: flex;
   gap: var(--space-3);
+  min-height: var(--forecast-row-height);
   margin-inline: calc(-1 * var(--space-2));
   padding: var(--space-1) var(--space-2) var(--space-4);
   list-style: none;
@@ -703,6 +769,10 @@ body[data-condition='rainy'] {
 }
 
 @media (min-width: 600px) {
+  :root {
+    --forecast-row-height: 209px;   /* the card's padding grows, so it is 189px tall here */
+  }
+
   .forecast-card {
     padding: var(--space-5) var(--space-2);
   }
@@ -721,7 +791,40 @@ body[data-condition='rainy'] {
 }
 
 
-/* 7. Motion
+/* 7. Live-data states (Week 3)
+   -------------------------------------------------------------------------- */
+/* While a request is running the dashboard dims instead of blanking — the
+   previous forecast stays readable behind the loading line, and comes back
+   to full strength the moment new data lands. */
+.current-card,
+.forecast-row {
+  transition: opacity var(--duration-base) ease, filter var(--duration-base) ease;
+}
+
+body.is-loading .current-card,
+body.is-loading .forecast-row {
+  opacity: 0.55;
+  filter: saturate(0.75);
+}
+
+/* Before the first forecast lands there is nothing for the unit toggle,
+   the high/low line or the stat boxes to show. They are hidden rather
+   than removed, so the card keeps its size and nothing moves when the
+   data fills it in. */
+body:not(.has-weather) .unit-toggle,
+body:not(.has-weather) .current-range,
+body:not(.has-weather) .current-stats {
+  visibility: hidden;
+}
+
+/* A failed first load has nothing to show at all: the dashboard steps
+   aside and only the search and its error message remain. */
+body:not(.has-weather):not(.is-loading) .app-main {
+  display: none;
+}
+
+
+/* 8. Motion
    -------------------------------------------------------------------------- */
 @keyframes rise-in {
   from {

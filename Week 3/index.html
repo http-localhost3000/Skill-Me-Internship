@@ -22,8 +22,8 @@
         <span class="brand-name">Breeze</span>
       </h1>
 
-      <!-- Search: a labelled text input and a submit button.
-           JavaScript fills in what the button does this week. -->
+      <!-- Search: submitting calls the Open-Meteo pipeline in script.js —
+           geocode the city name, fetch the forecast, render it in place. -->
       <form class="search-form" role="search">
         <label class="search-label" for="city-input">Search for a city</label>
         <div class="search-field">
@@ -38,6 +38,13 @@
           >
           <button class="search-button" type="submit">Search</button>
         </div>
+        <div class="search-actions">
+          <!-- Stretch goal: skips the geocoding step entirely -->
+          <button class="location-button" type="button">
+            <span class="location-icon" aria-hidden="true">📍</span>
+            Use my location
+          </button>
+        </div>
         <div class="search-error" id="search-error" role="alert" hidden>
           <p class="search-error-chip">
             <svg class="search-error-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -49,12 +56,16 @@
           </p>
         </div>
       </form>
+
+      <!-- Loading line for the live requests, announced politely by
+           screen readers (the error chip above is the assertive one) -->
+      <p class="app-status" role="status"></p>
     </header>
 
     <main class="app-main">
 
       <!-- Current weather: an empty shell — every value is filled by
-           renderCurrent() in script.js from the sampleWeather object -->
+           renderCurrent() in script.js from the live Open-Meteo data -->
       <section class="current" aria-labelledby="current-title">
         <h2 class="section-title" id="current-title">Current weather</h2>
         <article class="current-card">
@@ -102,7 +113,7 @@
     </main>
 
     <footer class="app-footer">
-      <p>Rendered from sample data · live forecasts are coming soon.</p>
+      <p>Live weather from the free Open-Meteo API · updates with every search.</p>
     </footer>
 
   </div>
