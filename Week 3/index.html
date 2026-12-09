@@ -25,7 +25,7 @@
       <!-- Search: submitting calls the Open-Meteo pipeline in script.js —
            geocode the city name, fetch the forecast, render it in place. -->
       <form class="search-form" role="search">
-        <label class="search-label" for="city-input">Search for a city</label>
+        <label class="search-label sr-only" for="city-input">Search for a city</label>
         <div class="search-field">
           <span class="search-icon" aria-hidden="true">🔍️</span>
           <input
@@ -33,7 +33,7 @@
             id="city-input"
             name="city"
             type="search"
-            placeholder="Bengaluru, Mumbai, Delhi…"
+            placeholder="Search a city — Bengaluru, Mumbai, Delhi…"
             autocomplete="off"
           >
           <button class="search-button" type="submit">Search</button>
@@ -41,25 +41,24 @@
         <div class="search-actions">
           <!-- Stretch goal: skips the geocoding step entirely -->
           <button class="location-button" type="button">
-            <span class="location-icon" aria-hidden="true">📍</span>
-            Use my location
+            <span class="location-icon-badge" aria-hidden="true">
+              <svg class="location-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3.5"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                <circle cx="12" cy="12" r="7.5" stroke-opacity="0.45"/>
+              </svg>
+            </span>
+            <span class="location-label">Use my location</span>
           </button>
-        </div>
-        <div class="search-error" id="search-error" role="alert" hidden>
-          <p class="search-error-chip">
-            <svg class="search-error-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-              <line x1="12" y1="9" x2="12" y2="13"/>
-              <line x1="12" y1="17" x2="12.01" y2="17"/>
-            </svg>
-            <span class="search-error-text"></span>
-          </p>
         </div>
       </form>
 
       <!-- Loading line for the live requests, announced politely by
-           screen readers (the error chip above is the assertive one) -->
-      <p class="app-status" role="status"></p>
+           screen readers (the error toast in the top-right is assertive) -->
+      <p class="app-status" role="status">
+        <span class="status-spinner" aria-hidden="true"></span>
+        <span class="status-text"></span>
+      </p>
     </header>
 
     <main class="app-main">
@@ -116,6 +115,30 @@
       <p>Live weather from the free Open-Meteo API · updates with every search.</p>
     </footer>
 
+  </div>
+
+  <!-- Floating transparent white glassmorphic error toast in the top-right corner -->
+  <div class="search-error" id="search-error" role="alert" aria-live="assertive" hidden>
+    <div class="search-error-chip">
+      <span class="search-error-badge" aria-hidden="true">
+        <svg class="search-error-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="12" y1="8" x2="12" y2="12.5"/>
+          <circle cx="12" cy="16" r="0.6" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <div class="search-error-body">
+        <p class="search-error-title"></p>
+        <p class="search-error-text"></p>
+      </div>
+      <button class="search-error-close" type="button" aria-label="Dismiss message">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <span class="search-error-progress" aria-hidden="true"></span>
+    </div>
   </div>
 </body>
 </html>

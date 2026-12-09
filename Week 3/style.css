@@ -160,12 +160,12 @@ body[data-condition='rainy'] {
 .app {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
   width: 100%;          /* fill the body; flexbox stretch is off because of the auto margins */
   max-width: var(--container-max);
   margin-block: auto;   /* centre vertically when the screen is taller than the content */
   margin-inline: auto;
-  padding: clamp(var(--space-5), 5vw, var(--space-7)) clamp(var(--space-4), 5vw, var(--space-6)) var(--space-5);
+  padding: clamp(var(--space-4), 3vw, 28px) clamp(var(--space-4), 5vw, var(--space-6)) var(--space-5);
 }
 
 .app-main {
@@ -194,15 +194,15 @@ body[data-condition='rainy'] {
    -------------------------------------------------------------------------- */
 .app-header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-5);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
 }
 
 .brand {
   display: flex;
   align-items: center;
+  align-self: flex-start;
   gap: var(--space-3);
   font-size: var(--text-xl);
   font-weight: 700;
@@ -233,9 +233,11 @@ body[data-condition='rainy'] {
 
 .search-form {
   display: flex;
-  flex: 1 1 100%;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 740px;
+  margin-inline: auto;
 }
 
 .search-label {
@@ -315,34 +317,50 @@ body[data-condition='rainy'] {
 }
 
 /* Secondary action beside the field: ask the browser for coordinates and
-   skip the geocoding step (Week 3 stretch goal). Quiet, so Search stays
-   the visual primary. */
+   skip the geocoding step (Week 3 stretch goal). Frosted-glass pill with
+   a cobalt GPS badge that pairs cleanly with the white search bar. */
 .search-actions {
   display: flex;
+  justify-content: center;
 }
 
 .location-button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: var(--space-2) var(--space-4);
+  gap: 10px;
+  padding: 7px 18px 7px 8px;
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  border: 1px solid var(--color-primary-border);
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  backdrop-filter: blur(16px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: var(--radius-pill);
+  box-shadow:
+    0 10px 24px -12px rgba(22, 35, 58, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   cursor: pointer;
-  transition: background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .location-button:hover {
-  background: rgba(47, 111, 228, 0.2);
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(47, 111, 228, 0.35);
+  box-shadow:
+    0 14px 28px -12px rgba(47, 111, 228, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
 }
 
 .location-button:active {
-  transform: scale(0.97);
+  transform: translateY(0) scale(0.97);
 }
 
 .location-button:focus-visible {
@@ -350,10 +368,25 @@ body[data-condition='rainy'] {
   outline-offset: 3px;
 }
 
+.location-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #4b87f5, var(--color-primary));
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 10px -2px rgba(47, 111, 228, 0.5);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.location-button:hover .location-icon-badge {
+  transform: scale(1.06);
+}
+
 .location-icon {
-  font-family: var(--font-emoji);
-  font-size: 14px;
-  line-height: 1;
+  display: block;
 }
 
 /* Both actions sit still while a request is running */
@@ -363,33 +396,51 @@ body[data-condition='rainy'] {
   cursor: progress;
 }
 
-/* Loading line for the live requests. It always reserves its own full row
+/* Loading line for the live requests. It always reserves its own line
    so the layout doesn't jump when the message appears. */
 .app-status {
-  flex: 1 1 100%;
   min-height: 1.3em;
   font-size: var(--text-sm);
   text-align: center;
   color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
 }
 
-/* Wide screens: search on one row, filling the line when it wraps below the brand */
-@media (min-width: 760px) {
+/* Hide spinner by default */
+.status-spinner {
+  display: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spinner-spin 0.8s linear infinite;
+}
+
+/* Show spinner only when loading */
+.is-loading .status-spinner {
+  display: inline-block;
+}
+
+@keyframes spinner-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Wide screens: search input and location pill sit side by side, centred
+   cleanly below the brand row so the top-right corner stays completely free. */
+@media (min-width: 720px) {
   .search-form {
     flex-direction: row;
     align-items: center;
     gap: var(--space-3);
-  }
-
-  .search-label {
-    white-space: nowrap;
-  }
-}
-
-/* From here the brand and search fit side by side, so pin the form width */
-@media (min-width: 900px) {
-  .search-form {
-    flex: 0 1 620px;
   }
 }
 
@@ -519,41 +570,158 @@ body[data-condition='rainy'] {
   color: var(--color-on-primary);
 }
 
-/* Inline error message for the search form. The outer line always takes
-   its own full row (forcing the wrap); the chip inside hugs its content. */
+/* Floating top-right transparent white glassmorphic toast.
+   With the search row centered below the brand, the top-right corner of
+   the viewport stays open across all desktop and tablet widths. */
 .search-error {
-  flex: 0 0 100%;
-  display: flex;
-  justify-content: flex-start;
+  position: fixed;
+  top: clamp(14px, 2.2vw, 20px);
+  right: clamp(14px, 2.5vw, 24px);
+  z-index: 1000;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
 }
 
 .search-error[hidden] {
-  display: none;   /* display:flex would override the hidden attribute */
+  display: none;
 }
 
-@media (min-width: 760px) {
-  .search-form {
-    flex-wrap: wrap;
-  }
+.search-error--closing .search-error-chip {
+  pointer-events: none;
+  animation: error-toast-out 300ms var(--ease-out) forwards;
+}
 
-  .search-error {
-    justify-content: flex-end;   /* hug the field's right edge on desktop */
-  }
+.search-error--closing .search-error-progress {
+  animation-play-state: paused;
 }
 
 .search-error-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 13px 14px 15px;
+  color: var(--color-text);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.48),
+    rgba(255, 255, 255, 0.22)
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 20px;
+  box-shadow:
+    0 18px 40px -12px rgba(22, 35, 58, 0.16),
+    0 4px 14px -4px rgba(22, 35, 58, 0.07),
+    inset 0 1px 1px rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  pointer-events: auto;
+  overflow: hidden;
+  animation: error-toast-in 380ms var(--ease-out);
+}
+
+.search-error-badge {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin: 0;
-  padding: 6px 12px;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.search-error-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-error-title {
   font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+.search-error-text {
+  font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--color-danger);
-  background: var(--color-danger-soft);
-  border: 1px solid rgba(192, 53, 64, 0.25);
+  line-height: 1.4;
+  color: #3b4b66;
+}
+
+.search-error-text:empty {
+  display: none;
+}
+
+.search-error-close {
+  flex-shrink: 0;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: var(--radius-pill);
-  animation: error-in 240ms var(--ease-out);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.search-error-close:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.search-error-close:active {
+  transform: scale(0.92);
+}
+
+.search-error-close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Slim auto-dismiss countdown bar along the bottom edge */
+.search-error-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.85), rgba(249, 115, 22, 0.85));
+  transform-origin: left center;
+  animation: toast-countdown 5500ms linear forwards;
+}
+
+.search-error-chip:hover .search-error-progress {
+  animation-play-state: paused;
+}
+
+.search-error[data-sticky="true"] .search-error-progress {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .search-error {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
 }
 
 .search-field--error {
@@ -561,10 +729,34 @@ body[data-condition='rainy'] {
   animation: shake 360ms var(--ease-out);
 }
 
-@keyframes error-in {
+@keyframes error-toast-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translate3d(16px, -10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes error-toast-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(18px, -10px, 0) scale(0.95);
+  }
+}
+
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
   }
 }
 

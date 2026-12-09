@@ -199,8 +199,11 @@ function toWeatherShape(json, cityLabel) {
 }
 
 // 'City, Country' — the geocoding result already has properly cased names.
+// Skip the country when searching a country or city-state returns the same name twice.
 function formatPlaceName(place) {
-  return place.country ? `${place.name}, ${place.country}` : place.name;
+  return place.country && place.country.toLowerCase() !== place.name.toLowerCase()
+    ? `${place.name}, ${place.country}`
+    : place.name;
 }
 
 
@@ -226,7 +229,13 @@ const searchField = document.querySelector('.search-field');
 const searchButton = document.querySelector('.search-button');
 const locationButton = document.querySelector('.location-button');
 const searchError = document.querySelector('#search-error');
+const searchErrorChip = searchError.querySelector('.search-error-chip');
+const searchErrorTitle = searchError.querySelector('.search-error-title');
+const searchErrorText = searchError.querySelector('.search-error-text');
+const searchErrorClose = searchError.querySelector('.search-error-close');
+const searchErrorProgress = searchError.querySelector('.search-error-progress');
 const statusElement = document.querySelector('.app-status');
+const statusText = document.querySelector('.status-text');
 
 
 /* --------------------------------------------------------------------------
@@ -374,12 +383,53 @@ for (const button of unitButtons) {
 
 
 /* --------------------------------------------------------------------------
-   Search errors: the inline chip next to the field
+   Search errors: floating transparent glassmorphic toast in the top-right corner
    -------------------------------------------------------------------------- */
 
+let errorHideTimer = null;
+
+function splitErrorMessage(message) {
+  const [rawTitle, ...rest] = message.split(' — ');
+  const rawDetail = rest.join(' — ');
+  const detail = rawDetail
+    ? rawDetail.charAt(0).toUpperCase() + rawDetail.slice(1)
+    : '';
+  return { title: rawTitle, detail };
+}
+
+function finishClearSearchError() {
+  clearTimeout(errorHideTimer);
+  errorHideTimer = null;
+  searchError.classList.remove('search-error--closing');
+  // Only the text goes — clearing textContent on the whole toast would
+  // destroy its icon and close button, breaking every later error message.
+  searchErrorTitle.textContent = '';
+  searchErrorText.textContent = '';
+  searchError.hidden = true;
+}
+
 function showSearchError(message) {
-  searchError.querySelector('.search-error-text').textContent = message;
+  clearTimeout(errorHideTimer);
+  errorHideTimer = null;
+  searchError.classList.remove('search-error--closing');
+
+  const { title, detail } = splitErrorMessage(message);
+  searchErrorTitle.textContent = title;
+  searchErrorText.textContent = detail;
+
+  // Keep the error visible if no weather is loaded yet; otherwise auto-dismiss
+  // when the progress bar animation finishes (paused while hovering).
+  const isSticky = !document.body.classList.contains('has-weather');
+  searchError.dataset.sticky = String(isSticky);
   searchError.hidden = false;
+
+  // Restart the entrance and progress animations cleanly on repeated errors
+  searchErrorChip.style.animation = 'none';
+  searchErrorProgress.style.animation = 'none';
+  void searchErrorChip.offsetWidth;
+  searchErrorChip.style.animation = '';
+  searchErrorProgress.style.animation = '';
+
   searchField.classList.remove('search-field--error');
   void searchField.offsetWidth;   // force a reflow so the shake replays on every failed submit
   searchField.classList.add('search-field--error');
@@ -390,11 +440,16 @@ function showSearchError(message) {
 }
 
 function clearSearchError() {
-  // Only the text goes — clearing textContent on the whole chip would
-  // destroy its icon and span, breaking every later error message.
-  searchError.querySelector('.search-error-text').textContent = '';
-  searchError.hidden = true;
   searchField.classList.remove('search-field--error');
+  if (searchError.hidden || searchError.classList.contains('search-error--closing')) return;
+
+  if (prefersReducedMotion()) {
+    finishClearSearchError();
+    return;
+  }
+
+  searchError.classList.add('search-error--closing');
+  errorHideTimer = setTimeout(finishClearSearchError, 340);
 }
 
 
@@ -407,7 +462,7 @@ function clearSearchError() {
 function beginLoading() {
   fetchInFlight = true;
   document.body.classList.add('is-loading');
-  statusElement.textContent = 'Loading weather data…';
+  statusText.textContent = 'Loading weather data…';
   searchButton.disabled = true;
   locationButton.disabled = true;
 }
@@ -415,7 +470,7 @@ function beginLoading() {
 function endLoading() {
   fetchInFlight = false;
   document.body.classList.remove('is-loading');
-  statusElement.textContent = '';
+  statusText.textContent = '';
   searchButton.disabled = false;
   locationButton.disabled = false;
 }
@@ -514,8 +569,14 @@ searchForm.addEventListener('submit', (event) => {
 
 locationButton.addEventListener('click', useMyLocation);
 
-// As soon as the visitor starts typing again, the error goes away
+// As soon as the visitor starts typing again, clicks dismiss, or the timer ends,
+// the error fades out smoothly
 searchInput.addEventListener('input', clearSearchError);
+searchErrorClose.addEventListener('click', clearSearchError);
+searchErrorProgress.addEventListener('animationend', clearSearchError);
+searchErrorChip.addEventListener('animationend', (event) => {
+  if (event.animationName === 'error-toast-out') finishClearSearchError();
+});
 
 
 /* --------------------------------------------------------------------------
