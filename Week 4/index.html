@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Breeze is a calm weather app: search for a city, see current conditions, the rest of today hour by hour and a 7-day forecast — and keep your favourite cities one click away.">
+  <meta name="theme-color" content="#cfe1f6">
+  <title>Breeze · Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- One emoji font for every platform. Falls back to system emoji when offline. -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app">
+
+    <header class="app-header">
+      <h1 class="brand">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-mark-glyph">☀️</span></span>
+        <span class="brand-name">Breeze</span>
+      </h1>
+
+      <!-- Search: submitting calls the Open-Meteo pipeline in script.js —
+           geocode the city name, fetch the forecast, render it in place. -->
+      <form class="search-form" role="search">
+        <label class="search-label sr-only" for="city-input">Search for a city</label>
+        <div class="search-field">
+          <span class="search-icon" aria-hidden="true">🔍️</span>
+          <input
+            class="search-input"
+            id="city-input"
+            name="city"
+            type="search"
+            placeholder="Search a city — Bengaluru, Mumbai, Delhi…"
+            autocomplete="off"
+          >
+          <button class="search-button" type="submit">Search</button>
+        </div>
+        <div class="search-actions">
+          <!-- Stretch goal: skips the geocoding step entirely -->
+          <button class="location-button" type="button">
+            <span class="location-icon-badge" aria-hidden="true">
+              <svg class="location-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3.5"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                <circle cx="12" cy="12" r="7.5" stroke-opacity="0.45"/>
+              </svg>
+            </span>
+            <span class="location-label">Use my location</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Loading line for the live requests, announced politely by
+           screen readers (the error toast in the top-right is assertive) -->
+      <p class="app-status" role="status">
+        <span class="status-spinner" aria-hidden="true"></span>
+        <span class="status-text"></span>
+      </p>
+
+      <!-- Week 4: saved-city chips. Empty until a city is saved — then each
+           chip reloads its stored coordinates with one click, no typing.
+           The list lives in localStorage, so it survives closing the tab. -->
+      <nav class="saved" aria-label="Saved cities" hidden>
+        <ul class="saved-list" id="saved-list"></ul>
+      </nav>
+    </header>
+
+    <main class="app-main">
+
+      <!-- Current weather: an empty shell — every value is filled by
+           renderCurrent() in script.js from the live Open-Meteo data -->
+      <section class="current" aria-labelledby="current-title">
+        <h2 class="section-title" id="current-title">Current weather</h2>
+        <article class="current-card">
+          <span class="current-icon" aria-hidden="true"></span>
+          <div class="current-details">
+            <!-- Week 4: the Save city button stores the displayed city in
+                 localStorage; the chips under the search bar reload it -->
+            <div class="city-row">
+              <h3 class="current-city"></h3>
+              <button class="save-button" type="button"></button>
+            </div>
+            <p class="current-date"></p>
+            <div class="temp-row">
+              <p class="current-temp">
+                <span class="current-temp-value"></span><span class="current-unit"></span>
+              </p>
+              <div class="unit-toggle" role="group" aria-label="Temperature unit">
+                <span class="unit-toggle-slider" aria-hidden="true"></span>
+                <button class="unit-button unit-button--active" data-unit="c" type="button" aria-pressed="true">°C</button>
+                <button class="unit-button" data-unit="f" type="button" aria-pressed="false">°F</button>
+              </div>
+            </div>
+            <p class="current-condition"></p>
+            <p class="current-range">
+              <span class="range-high"></span>
+              <span aria-hidden="true">·</span>
+              <span class="range-low"></span>
+            </p>
+          </div>
+          <dl class="current-stats">
+            <div class="stat">
+              <dt class="stat-label"><span class="stat-icon" aria-hidden="true">🌬️</span>Wind</dt>
+              <dd class="stat-value wind-value"></dd>
+            </div>
+            <div class="stat">
+              <dt class="stat-label"><span class="stat-icon" aria-hidden="true">💧</span>Humidity</dt>
+              <dd class="stat-value humidity-value"></dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <!-- Stretch goal: today's 24 hourly temperatures as a CSS bar chart.
+           An empty shell that keeps its height until renderHourly() in
+           script.js fills it from the API's hourly array. -->
+      <section class="hourly" aria-labelledby="hourly-title">
+        <h2 class="section-title" id="hourly-title">Today by hour</h2>
+        <div class="hourly-card">
+          <div class="hourly-chart" id="hourly-chart" role="img"></div>
+        </div>
+      </section>
+
+      <!-- 7-day forecast: no cards in the HTML any more — renderForecast()
+           in script.js creates all seven from data -->
+      <section class="forecast" aria-labelledby="forecast-title">
+        <h2 class="section-title" id="forecast-title">7-day forecast</h2>
+        <ul class="forecast-row" id="forecast-row"></ul>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>Live weather from the free Open-Meteo API · saved cities are remembered by your browser, never sent anywhere.</p>
+    </footer>
+
+  </div>
+
+  <!-- Floating transparent white glassmorphic error toast in the top-right corner -->
+  <div class="search-error" id="search-error" role="alert" aria-live="assertive" hidden>
+    <div class="search-error-chip">
+      <span class="search-error-badge" aria-hidden="true">
+        <svg class="search-error-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="12" y1="8" x2="12" y2="12.5"/>
+          <circle cx="12" cy="16" r="0.6" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <div class="search-error-body">
+        <p class="search-error-title"></p>
+        <p class="search-error-text"></p>
+      </div>
+      <button class="search-error-close" type="button" aria-label="Dismiss message">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <span class="search-error-progress" aria-hidden="true"></span>
+    </div>
+  </div>
+</body>
+</html>

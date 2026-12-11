@@ -1,0 +1,1397 @@
+/* ==========================================================================
+   Breeze — weather app stylesheet (Week 4: saved cities + hourly chart)
+
+   1. Design tokens
+   2. Base
+   3. App layout
+   4. Header and search
+   5. Current weather
+   6. Saved cities (Week 4)
+   7. Hourly chart (Week 4 stretch)
+   8. Forecast
+   9. Live-data states
+   10. Motion
+   ========================================================================== */
+
+
+/* 1. Design tokens
+   The whole look and feel is controlled from this block. */
+:root {
+  /* Colour */
+  --color-sky-top: #cfe2f7;
+  --color-sky-bottom: #f4f8fd;
+  --color-sun-glow: rgba(255, 206, 140, 0.5);
+
+  --color-surface: #ffffff;
+  --color-surface-soft: #f3f7fc;
+  --color-surface-tint: #eef4ff;
+  --color-border: #e2e9f3;
+
+  --color-text: #16233a;
+  --color-text-muted: #5a6a84;
+  --color-text-faint: #8c99ad;
+
+  --color-primary: #2f6fe4;
+  --color-primary-hover: #245cc6;
+  --color-primary-border: rgba(47, 111, 228, 0.4);
+  --color-primary-soft: rgba(47, 111, 228, 0.12);
+  --color-on-primary: #ffffff;
+
+  --color-danger: #c03540;
+  --color-danger-soft: rgba(192, 53, 64, 0.12);
+
+  /* Spacing (4px scale) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Radius */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  /* Type */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-emoji: "Noto Color Emoji", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.25rem;      /* 20px */
+  --text-xl: 1.75rem;      /* 28px */
+  --text-2xl: 2.25rem;     /* 36px */
+  --text-display: clamp(4.5rem, 12vw, 6rem);   /* 72–96px */
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(22, 35, 58, 0.04), 0 18px 40px -22px rgba(22, 35, 58, 0.22);
+  --shadow-card-hover: 0 2px 4px rgba(22, 35, 58, 0.05), 0 26px 48px -22px rgba(22, 35, 58, 0.3);
+  --shadow-button: 0 8px 18px -8px rgba(47, 111, 228, 0.7);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+
+  /* Layout */
+  --container-max: 60rem;   /* 960px */
+  --forecast-card-min: 108px;
+  --forecast-row-height: 193px;   /* one card (173px tall) plus the row's own padding */
+}
+
+
+/* 2. Base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-sky-bottom);
+  background-image:
+    radial-gradient(55% 45% at 88% 0%, var(--color-sun-glow), transparent 70%),
+    linear-gradient(180deg, var(--color-sky-top), var(--color-sky-bottom) 55%);
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+}
+
+/* Condition themes (stretch goal): the page sky changes with the current
+   condition. script.js sets data-condition on <body> when it renders. */
+body[data-condition='sunny'] {
+  --color-sky-top: #ffe4b8;
+  --color-sky-bottom: #fff7ea;
+  --color-sun-glow: rgba(255, 178, 87, 0.55);
+}
+
+body[data-condition='cloudy'] {
+  --color-sky-top: #ccd7e3;
+  --color-sky-bottom: #f3f6fa;
+  --color-sun-glow: rgba(255, 206, 140, 0.25);
+}
+
+body[data-condition='rainy'] {
+  --color-sky-top: #9fb3c9;
+  --color-sky-bottom: #e2eaf2;
+  --color-sun-glow: rgba(174, 194, 215, 0.4);
+}
+
+::selection {
+  background-color: var(--color-primary-soft);
+}
+
+/* Visually hidden, but still read aloud by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* 3. App layout
+   -------------------------------------------------------------------------- */
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;          /* fill the body; flexbox stretch is off because of the auto margins */
+  max-width: var(--container-max);
+  margin-block: auto;   /* centre vertically when the screen is taller than the content */
+  margin-inline: auto;
+  padding: clamp(var(--space-4), 3vw, 28px) clamp(var(--space-4), 5vw, var(--space-6)) var(--space-5);
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.section-title {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.app-footer {
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+
+/* 4. Header and search
+   -------------------------------------------------------------------------- */
+.app-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-family: var(--font-emoji);
+  font-size: 24px;
+  line-height: 1;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(145deg, #eaf3ff, #cfe0fb);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 20px -12px rgba(31, 78, 160, 0.5);
+}
+
+.brand-mark-glyph {
+  display: block;
+  line-height: 1;
+  margin-top: -3px;
+  margin-left: -1px;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 740px;
+  margin-inline: auto;
+}
+
+.search-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.search-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+
+.search-field:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft), var(--shadow-card);
+}
+
+.search-icon {
+  font-family: var(--font-emoji);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) 0;
+  font: inherit;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  outline: none;   /* the focus ring is drawn on .search-field instead */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.search-button {
+  flex-shrink: 0;
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-button);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+}
+
+.search-button:hover {
+  background: var(--color-primary-hover);
+}
+
+.search-button:active {
+  transform: scale(0.97);
+  box-shadow: 0 4px 12px -6px rgba(47, 111, 228, 0.6);
+}
+
+.search-button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Secondary action beside the field: ask the browser for coordinates and
+   skip the geocoding step (Week 3 stretch goal). Frosted-glass pill with
+   a cobalt GPS badge that pairs cleanly with the white search bar. */
+.search-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.location-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px 7px 8px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  backdrop-filter: blur(16px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    0 10px 24px -12px rgba(22, 35, 58, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.location-button:hover {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(47, 111, 228, 0.35);
+  box-shadow:
+    0 14px 28px -12px rgba(47, 111, 228, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+.location-button:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.location-button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.location-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #4b87f5, var(--color-primary));
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 10px -2px rgba(47, 111, 228, 0.5);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.location-button:hover .location-icon-badge {
+  transform: scale(1.06);
+}
+
+.location-icon {
+  display: block;
+}
+
+/* Both actions sit still while a request is running */
+.search-button:disabled,
+.location-button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* Loading line for the live requests. It always reserves its own line
+   so the layout doesn't jump when the message appears. */
+.app-status {
+  min-height: 1.3em;
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+/* Hide spinner by default */
+.status-spinner {
+  display: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spinner-spin 0.8s linear infinite;
+}
+
+/* Show spinner only when loading */
+.is-loading .status-spinner {
+  display: inline-block;
+}
+
+@keyframes spinner-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Wide screens: search input and location pill sit side by side, centred
+   cleanly below the brand row so the top-right corner stays completely free. */
+@media (min-width: 720px) {
+  .search-form {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+}
+
+
+/* 5. Current weather
+   -------------------------------------------------------------------------- */
+.current-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface-soft));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.current-icon {
+  flex: 0 0 auto;
+  width: 1.3em;
+  font-family: var(--font-emoji);
+  font-size: 80px;
+  line-height: 1;
+  text-align: center;
+}
+
+.current-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.current-city {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Week 4: the city name and its Save city pill share one row. The name
+   can shrink to make room for the button, and when that's still not enough
+   the button wraps under the name as a full line. */
+.city-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.current-city {
+  min-width: 0;   /* allows the name to shrink when space is tight */
+}
+
+/* The Save button sits inside a white card background, so the frosted-glass
+   look needs stronger contrast than the location button (which floats over
+   the colorful sky gradient). A light primary tint makes it visible and
+   pairs it with the °C/°F toggle below. */
+.save-button {
+  display: inline-flex;
+  flex-shrink: 0;   /* never squish the button — wrap it instead */
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 6px 11px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 2px rgba(22, 35, 58, 0.08);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.save-button:hover:not(:disabled) {
+  background: rgba(47, 111, 228, 0.18);
+  border-color: rgba(47, 111, 228, 0.5);
+  box-shadow: 0 2px 8px rgba(47, 111, 228, 0.2);
+  transform: translateY(-1px);
+}
+
+.save-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.save-button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.save-icon {
+  color: var(--color-primary);
+}
+
+.save-button--saved {
+  color: var(--color-primary);
+  background: rgba(47, 111, 228, 0.08);
+  border-color: var(--color-primary-border);
+  box-shadow: none;
+  cursor: default;
+}
+
+.save-button--saved:hover:not(:disabled) {
+  transform: none;
+}
+
+.save-button--saved .save-icon {
+  color: currentcolor;
+}
+
+.current-date {
+  color: var(--color-text-muted);
+}
+
+.current-temp {
+  margin-top: var(--space-3);
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.current-unit {
+  margin-left: 0.05em;
+  font-size: 0.4em;
+  font-weight: 500;
+  vertical-align: 1em;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+
+/* The °C/°F switch sits beside the big temperature */
+.temp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+}
+
+.unit-toggle {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin-bottom: 14px;   /* lines the pill up with the big number's baseline */
+  padding: 3px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 1px 2px rgba(22, 35, 58, 0.06);
+}
+
+/* Sliding blue background that moves behind the active button */
+.unit-toggle-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 4px);
+  height: calc(100% - 6px);
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-button);
+  transition: transform var(--duration-base) var(--ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Slide to the right when °F is active */
+.unit-toggle[data-active="f"] .unit-toggle-slider {
+  transform: translateX(calc(100% + 2px));
+}
+
+.unit-button {
+  position: relative;
+  z-index: 1;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-out);
+}
+
+.unit-button:hover {
+  color: var(--color-text);
+}
+
+.unit-button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.unit-button--active,
+.unit-button--active:hover {
+  color: var(--color-on-primary);
+}
+
+/* Floating top-right transparent white glassmorphic toast.
+   With the search row centered below the brand, the top-right corner of
+   the viewport stays open across all desktop and tablet widths. */
+.search-error {
+  position: fixed;
+  top: clamp(14px, 2.2vw, 20px);
+  right: clamp(14px, 2.5vw, 24px);
+  z-index: 1000;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.search-error[hidden] {
+  display: none;
+}
+
+.search-error--closing .search-error-chip {
+  pointer-events: none;
+  animation: error-toast-out 300ms var(--ease-out) forwards;
+}
+
+.search-error--closing .search-error-progress {
+  animation-play-state: paused;
+}
+
+.search-error-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 13px 14px 15px;
+  color: var(--color-text);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.48),
+    rgba(255, 255, 255, 0.22)
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 20px;
+  box-shadow:
+    0 18px 40px -12px rgba(22, 35, 58, 0.16),
+    0 4px 14px -4px rgba(22, 35, 58, 0.07),
+    inset 0 1px 1px rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  pointer-events: auto;
+  overflow: hidden;
+  animation: error-toast-in 380ms var(--ease-out);
+}
+
+.search-error-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Week 4 info variant: same toast, calm blue badge and progress bar —
+   used for notices like "saved cities are full" that aren't failures. */
+.search-error--info .search-error-badge {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+}
+
+.search-error--info .search-error-progress {
+  background: linear-gradient(90deg, rgba(75, 135, 245, 0.85), rgba(47, 111, 228, 0.85));
+}
+
+.search-error-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-error-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+.search-error-text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #3b4b66;
+}
+
+.search-error-text:empty {
+  display: none;
+}
+
+.search-error-close {
+  flex-shrink: 0;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.search-error-close:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.search-error-close:active {
+  transform: scale(0.92);
+}
+
+.search-error-close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Slim auto-dismiss countdown bar along the bottom edge */
+.search-error-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.85), rgba(249, 115, 22, 0.85));
+  transform-origin: left center;
+  animation: toast-countdown 5500ms linear forwards;
+}
+
+.search-error-chip:hover .search-error-progress {
+  animation-play-state: paused;
+}
+
+.search-error[data-sticky="true"] .search-error-progress {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .search-error {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}
+
+.search-field--error {
+  border-color: var(--color-danger);
+  animation: shake 360ms var(--ease-out);
+}
+
+@keyframes error-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(16px, -10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes error-toast-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(18px, -10px, 0) scale(0.95);
+  }
+}
+
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes shake {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+.search-field--error:focus-within {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 4px var(--color-danger-soft), var(--shadow-card);
+}
+
+.current-condition {
+  margin-top: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.current-range {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.current-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.stat {
+  display: flex;
+  flex: 1 1 128px;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.stat-icon {
+  font-family: var(--font-emoji);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.stat-value {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablet and up: details on the left, icon on the right, stats underneath */
+@media (min-width: 600px) {
+  .current-card {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-6);
+  }
+
+  .current-details {
+    order: -1;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .current-icon {
+    font-size: 128px;
+  }
+
+  .current-stats {
+    flex: 1 0 100%;
+  }
+}
+
+/* Desktop: stats stack in their own column on the right */
+@media (min-width: 960px) {
+  .current-icon {
+    font-size: clamp(8rem, 13vw, 10rem);
+  }
+
+  .current-stats {
+    flex: 0 0 240px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .stat {
+    flex: none;
+  }
+}
+
+
+/* 6. Saved cities (Week 4)
+   -------------------------------------------------------------------------- */
+/* Chips reuse the location pill's frosted glass so all three header
+   controls read as one family. Each chip holds two real buttons: the
+   label loads the stored coordinates, the × removes the entry. The row
+   wraps and centres itself like the search bar above it. */
+.saved {
+  display: flex;
+  justify-content: center;
+}
+
+.saved[hidden] {
+  display: none;
+}
+
+.saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 740px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-chip {
+  display: inline-flex;
+  align-items: stretch;
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  backdrop-filter: blur(16px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    0 10px 24px -12px rgba(22, 35, 58, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.saved-chip:hover {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(47, 111, 228, 0.35);
+  box-shadow:
+    0 14px 28px -12px rgba(47, 111, 228, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+.saved-chip-load {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px 7px 14px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.saved-chip-load svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+/* The × sits inside the pill with its own rounded hover target, so a
+   clumsy tap still lands on one button or the other. */
+.saved-chip-remove {
+  position: relative;   /* anchors the enlarged tap target below */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  margin: 4px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+/* The × is 26px wide, but its tap target reaches 38px — a comfortable
+   thumb-sized zone without making the chip itself any bigger. */
+.saved-chip-remove::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.saved-chip-remove:hover {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.saved-chip-remove:active {
+  transform: scale(0.9);
+}
+
+.saved-chip-load:focus-visible,
+.saved-chip-remove:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Keep the ×'s ring inside the pill instead of straddling its border */
+.saved-chip-remove:focus-visible {
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+
+/* Phones: one sideways-scrolling row instead of a wrapping block, so a long
+   list never pushes the weather down the page. The list is only as wide as
+   its chips (and centred by the nav above it) until they overflow, then it
+   fills the row and scrolls from its start. It must NOT keep the base
+   rule's justify-content: center — a centred row that overflows sticks out
+   on both sides, and in a left-to-right scroller the left-hand chips become
+   unreachable (scrollLeft can't go negative). */
+@media (max-width: 600px) {
+  .saved-list {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    width: max-content;
+    max-width: 100%;
+    padding: 6px 4px 14px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(90, 106, 132, 0.35) transparent;
+  }
+}
+
+
+/* 7. Hourly chart (Week 4 stretch)
+   -------------------------------------------------------------------------- */
+/* 24 slim bars, one per hour of the city's local day. Heights map
+   linearly between the day's low and high (see renderHourly), so the
+   curve shape is honest. Past hours dim, the current hour glows. */
+.hourly-card {
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface-soft));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.hourly-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  /* The top padding is headroom for the current temperature, which floats
+     up to 8px above the tallest bar */
+  height: 170px;
+  padding-top: 20px;
+}
+
+.hourly-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hourly-bar-area {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.hourly-bar {
+  width: 100%;
+  max-width: 18px;
+  min-height: 4px;
+  margin-inline: auto;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(180deg, #7aa7f0, var(--color-primary));
+  transform-origin: bottom;
+  animation: bar-rise 480ms var(--ease-out) backwards;
+}
+
+/* Hours that already happened fade back; the moment "now" stands out */
+.hourly-col--past .hourly-bar {
+  opacity: 0.38;
+}
+
+.hourly-col--now .hourly-bar {
+  background: linear-gradient(180deg, #4b87f5, var(--color-primary-hover));
+  box-shadow: 0 6px 14px -6px rgba(47, 111, 228, 0.65);
+}
+
+/* The current temperature floats just above the "now" bar; its offset is
+   set inline from the bar's percentage height */
+.hourly-now-temp {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hourly-hour {
+  height: 16px;
+  padding-top: 4px;
+  font-size: 10px;
+  text-align: center;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.hourly-col--now .hourly-hour {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+
+/* 8. Forecast
+   -------------------------------------------------------------------------- */
+/* The side padding gives the cards' shadows room inside the scroll area.
+   Negative margins cancel it so the row stays aligned with the card above.
+
+   The row keeps its full height even before the cards exist: they are
+   built by JavaScript a moment after first paint, and without a reserved
+   height the whole page would jump when they arrive. */
+.forecast-row {
+  display: flex;
+  gap: var(--space-3);
+  min-height: var(--forecast-row-height);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2) var(--space-4);
+  list-style: none;
+  overflow-x: auto;   /* stretch goal: scrolls sideways on small screens */
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(90, 106, 132, 0.35) transparent;
+}
+
+.forecast-row::-webkit-scrollbar {
+  height: 8px;
+}
+
+.forecast-row::-webkit-scrollbar-button {
+  display: none;
+}
+
+.forecast-row::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.forecast-row::-webkit-scrollbar-thumb {
+  background: rgba(90, 106, 132, 0.3);
+  border-radius: var(--radius-pill);
+}
+
+.forecast-card {
+  position: relative;   /* contains the .sr-only labels so they can't widen the page */
+  display: flex;
+  flex: 1 0 var(--forecast-card-min);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-2);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  scroll-snap-align: start;
+}
+
+.forecast-card--today {
+  background: var(--color-surface-tint);
+  border-color: var(--color-primary-border);
+}
+
+.forecast-card--today .forecast-day {
+  color: var(--color-primary);
+}
+
+.forecast-day {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.forecast-day abbr {
+  text-decoration: none;
+}
+
+.forecast-icon {
+  font-family: var(--font-emoji);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.forecast-temps {
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+}
+
+.forecast-high {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.forecast-low {
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 600px) {
+  :root {
+    --forecast-row-height: 209px;   /* the card's padding grows, so it is 189px tall here */
+  }
+
+  .forecast-card {
+    padding: var(--space-5) var(--space-2);
+  }
+}
+
+/* Lift cards on hover, but only on devices with a real pointer */
+@media (hover: hover) {
+  .forecast-card {
+    transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) ease;
+  }
+
+  .forecast-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+
+/* 9. Live-data states (Week 3, extended in Week 4)
+   -------------------------------------------------------------------------- */
+/* While a request is running the dashboard dims instead of blanking — the
+   previous forecast stays readable behind the loading line, and comes back
+   to full strength the moment new data lands. */
+.current-card,
+.hourly-card,
+.forecast-row {
+  transition: opacity var(--duration-base) ease, filter var(--duration-base) ease;
+}
+
+body.is-loading .current-card,
+body.is-loading .hourly-card,
+body.is-loading .forecast-row {
+  opacity: 0.55;
+  filter: saturate(0.75);
+}
+
+/* Before the first forecast lands there is nothing for the unit toggle,
+   the high/low line or the stat boxes to show. They are hidden rather
+   than removed, so the card keeps its size and nothing moves when the
+   data fills it in. */
+body:not(.has-weather) .unit-toggle,
+body:not(.has-weather) .current-range,
+body:not(.has-weather) .current-stats,
+body:not(.has-weather) .save-button {
+  visibility: hidden;
+}
+
+/* A failed first load has nothing to show at all: the dashboard steps
+   aside and only the search and its error message remain. */
+body:not(.has-weather):not(.is-loading) .app-main {
+  display: none;
+}
+
+
+/* 10. Motion
+   -------------------------------------------------------------------------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.app-header,
+.current,
+.hourly,
+.forecast,
+.app-footer {
+  animation: rise-in 700ms var(--ease-out) backwards;
+}
+
+.current {
+  animation-delay: 90ms;
+}
+
+.hourly {
+  animation-delay: 135ms;
+}
+
+.forecast {
+  animation-delay: 180ms;
+}
+
+.app-footer {
+  animation-delay: 270ms;
+}
+
+.current-icon {
+  animation: float 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
