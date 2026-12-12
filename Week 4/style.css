@@ -195,6 +195,8 @@ body[data-condition='rainy'] {
 /* 4. Header and search
    -------------------------------------------------------------------------- */
 .app-header {
+  position: relative;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -238,7 +240,7 @@ body[data-condition='rainy'] {
   flex-direction: column;
   gap: var(--space-3);
   width: 100%;
-  max-width: 740px;
+  max-width: 880px;
   margin-inline: auto;
 }
 
@@ -322,8 +324,12 @@ body[data-condition='rainy'] {
    skip the geocoding step (Week 3 stretch goal). Frosted-glass pill with
    a cobalt GPS badge that pairs cleanly with the white search bar. */
 .search-actions {
+  position: relative;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  gap: var(--space-2);
 }
 
 .location-button {
@@ -436,13 +442,17 @@ body[data-condition='rainy'] {
   }
 }
 
-/* Wide screens: search input and location pill sit side by side, centred
-   cleanly below the brand row so the top-right corner stays completely free. */
-@media (min-width: 720px) {
+/* Wide screens: search input, location pill and saved dropdown sit side by side,
+   centred cleanly below the brand row so the top-right corner stays free for toasts. */
+@media (min-width: 820px) {
   .search-form {
     flex-direction: row;
     align-items: center;
     gap: var(--space-3);
+  }
+
+  .search-actions {
+    flex-wrap: nowrap;
   }
 }
 
@@ -1003,35 +1013,24 @@ body[data-condition='rainy'] {
 }
 
 
-/* 6. Saved cities (Week 4)
+/* 6. Saved cities dropdown (Week 4)
    -------------------------------------------------------------------------- */
-/* Chips reuse the location pill's frosted glass so all three header
-   controls read as one family. Each chip holds two real buttons: the
-   label loads the stored coordinates, the × removes the entry. The row
-   wraps and centres itself like the search bar above it. */
-.saved {
-  display: flex;
-  justify-content: center;
+/* The trigger reuses the location pill's frosted glass so the search bar,
+   Use my location, and Saved dropdown read as one control family. Inside
+   the menu each city row holds two real <button> elements: load & remove. */
+.saved-dropdown {
+  position: relative;
 }
 
-.saved[hidden] {
-  display: none;
-}
-
-.saved-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  max-width: 740px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.saved-chip {
+.saved-toggle {
   display: inline-flex;
-  align-items: stretch;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 8px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
   background: rgba(255, 255, 255, 0.58);
   -webkit-backdrop-filter: blur(16px) saturate(165%);
   backdrop-filter: blur(16px) saturate(165%);
@@ -1040,6 +1039,8 @@ body[data-condition='rainy'] {
   box-shadow:
     0 10px 24px -12px rgba(22, 35, 58, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  white-space: nowrap;
   transition:
     background-color var(--duration-fast) ease,
     border-color var(--duration-fast) ease,
@@ -1047,28 +1048,188 @@ body[data-condition='rainy'] {
     transform var(--duration-fast) var(--ease-out);
 }
 
-.saved-chip:hover {
-  background: rgba(255, 255, 255, 0.86);
-  border-color: rgba(47, 111, 228, 0.35);
+.saved-toggle:hover,
+.saved-toggle[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(47, 111, 228, 0.38);
   box-shadow:
     0 14px 28px -12px rgba(47, 111, 228, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.saved-toggle:hover {
   transform: translateY(-1px);
 }
 
-.saved-chip-load {
+.saved-toggle:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.saved-toggle:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.saved-icon-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 8px 7px 14px;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #4b87f5, var(--color-primary));
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 10px -2px rgba(47, 111, 228, 0.5);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.saved-toggle:hover .saved-icon-badge {
+  transform: scale(1.06);
+}
+
+.saved-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-pill);
+}
+
+.saved-count[hidden] {
+  display: none;
+}
+
+.saved-chevron {
+  color: var(--color-text-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.saved-toggle[aria-expanded="true"] .saved-chevron {
+  transform: rotate(180deg);
+}
+
+.saved-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 200;
+  width: 296px;
+  max-width: calc(100vw - 32px);
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 20px;
+  box-shadow:
+    0 22px 48px -14px rgba(22, 35, 58, 0.24),
+    0 6px 16px -6px rgba(22, 35, 58, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform-origin: top right;
+  animation: dropdown-in 200ms var(--ease-out);
+}
+
+.saved-menu[hidden] {
+  display: none;
+}
+
+.saved-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px 8px;
+  border-bottom: 1px solid rgba(22, 35, 58, 0.07);
+  margin-bottom: 6px;
+}
+
+.saved-menu-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.saved-menu-limit {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-faint);
+}
+
+.saved-empty {
+  padding: 14px 12px;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.saved-empty[hidden] {
+  display: none;
+}
+
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 292px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(90, 106, 132, 0.3) transparent;
+}
+
+.saved-list[hidden] {
+  display: none;
+}
+
+.saved-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) ease;
+}
+
+.saved-chip:hover {
+  background: rgba(47, 111, 228, 0.08);
+}
+
+.saved-chip--active {
+  background: var(--color-primary-soft);
+}
+
+.saved-chip--active:hover {
+  background: rgba(47, 111, 228, 0.16);
+}
+
+.saved-chip-load {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 8px 9px 10px;
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text);
+  text-align: left;
   background: transparent;
   border: 0;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  white-space: nowrap;
 }
 
 .saved-chip-load svg {
@@ -1076,30 +1237,36 @@ body[data-condition='rainy'] {
   color: var(--color-primary);
 }
 
-/* The × sits inside the pill with its own rounded hover target, so a
-   clumsy tap still lands on one button or the other. */
+.saved-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The × sits on the right side of the row with an enlarged tap target,
+   so a thumb tap stays clean on phones. */
 .saved-chip-remove {
-  position: relative;   /* anchors the enlarged tap target below */
+  position: relative;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  margin: 4px;
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
   padding: 0;
   color: var(--color-text-muted);
   background: transparent;
   border: 0;
   border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, transform var(--duration-fast) ease;
 }
 
-/* The × is 26px wide, but its tap target reaches 38px — a comfortable
-   thumb-sized zone without making the chip itself any bigger. */
 .saved-chip-remove::before {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: -4px;
 }
 
 .saved-chip-remove:hover {
@@ -1113,33 +1280,30 @@ body[data-condition='rainy'] {
 
 .saved-chip-load:focus-visible,
 .saved-chip-remove:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
-/* Keep the ×'s ring inside the pill instead of straddling its border */
-.saved-chip-remove:focus-visible {
-  outline-width: 2px;
-  outline-offset: 1px;
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
 }
 
-/* Phones: one sideways-scrolling row instead of a wrapping block, so a long
-   list never pushes the weather down the page. The list is only as wide as
-   its chips (and centred by the nav above it) until they overflow, then it
-   fills the row and scrolls from its start. It must NOT keep the base
-   rule's justify-content: center — a centred row that overflows sticks out
-   on both sides, and in a left-to-right scroller the left-hand chips become
-   unreachable (scrollLeft can't go negative). */
+/* Phones: anchor the dropdown centrally below the action pills so it
+   never overflows a 375px screen on either side. */
 @media (max-width: 600px) {
-  .saved-list {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    width: max-content;
-    max-width: 100%;
-    padding: 6px 4px 14px;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(90, 106, 132, 0.35) transparent;
+  .saved-dropdown {
+    position: static;
+  }
+
+  .saved-menu {
+    left: 0;
+    right: 0;
+    width: min(320px, 100%);
+    margin-inline: auto;
+    transform-origin: top center;
   }
 }
 

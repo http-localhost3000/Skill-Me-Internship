@@ -361,9 +361,14 @@ const searchErrorProgress = searchError.querySelector('.search-error-progress');
 const statusElement = document.querySelector('.app-status');
 const statusText = document.querySelector('.status-text');
 
-// Week 4: the Save city button, the saved-city chips and the hourly chart
+// Week 4: the Save city button, the saved-cities dropdown and the hourly chart
 const saveButton = document.querySelector('.save-button');
-const savedNav = document.querySelector('.saved');
+const savedDropdown = document.querySelector('#saved-dropdown');
+const savedToggle = savedDropdown.querySelector('.saved-toggle');
+const savedCount = savedDropdown.querySelector('.saved-count');
+const savedMenu = document.querySelector('#saved-menu');
+const savedMenuLimit = savedDropdown.querySelector('.saved-menu-limit');
+const savedEmpty = savedDropdown.querySelector('.saved-empty');
 const savedList = document.querySelector('#saved-list');
 const hourlySection = document.querySelector('.hourly');
 const hourlyChart = document.querySelector('#hourly-chart');
@@ -518,6 +523,7 @@ function render() {
   renderCurrent(weather);
   renderForecast(weather.daily);
   renderHourly(weather);
+  renderFavourites();
   updateSaveButton();
 }
 
@@ -852,7 +858,7 @@ function addCurrentCity() {
     : favourites;
 
   if (kept.length >= MAX_SAVED_CITIES) {
-    showSearchError('Saved cities are full — remove a chip to make room.', 'info');
+    showSearchError('Saved cities are full — remove a city to make room.', 'info');
     return;
   }
 
@@ -875,39 +881,55 @@ function removeFavourite(target) {
   showSearchError(`${target.label} removed — cleared from your saved cities.`, 'removed');
 }
 
-// A removed chip takes its own buttons — and the keyboard focus on them —
-// with it. Hand focus to the chip that took this one's place so a keyboard
+function setSavedMenuOpen(open) {
+  savedMenu.hidden = !open;
+  savedToggle.setAttribute('aria-expanded', String(open));
+}
+
+// A removed row takes its own buttons — and the keyboard focus on them —
+// with it. Hand focus to the row that took this one's place so a keyboard
 // user carries on from the same spot instead of being dropped on <body>.
 function focusAfterRemove(index) {
   const remaining = savedList.querySelectorAll('.saved-chip-remove');
   const next = remaining[Math.min(index, remaining.length - 1)];
   if (next) {
     next.focus();
-  } else if (!saveButton.disabled) {
-    saveButton.focus();   // the list is empty and the removed city is on screen
   } else {
-    searchInput.focus();
+    savedToggle.focus();
   }
 }
 
-// Chips are real <button> elements, so keyboard focus and Enter/Space come
-// for free. A chip holds two buttons side by side: load (the label) and
-// the small × that removes it. The city name goes through textContent, so
+// Dropdown rows use real <button> elements, so keyboard focus and Enter/Space
+// come for free. Each row holds two buttons side by side: load (the label)
+// and the small × that removes it. The city name goes through textContent, so
 // nothing from storage is ever interpolated raw.
 function renderFavourites() {
-  savedNav.hidden = favourites.length === 0;
+  const count = favourites.length;
+  savedCount.hidden = count === 0;
+  savedCount.textContent = String(count);
+  savedMenuLimit.textContent = `${count} / ${MAX_SAVED_CITIES}`;
+  savedEmpty.hidden = count > 0;
+  savedList.hidden = count === 0;
+  savedToggle.setAttribute(
+    'aria-label',
+    count === 0 ? 'Saved cities (none saved)' : `Saved cities (${count} saved)`
+  );
+
   savedList.replaceChildren();
 
   favourites.forEach((fav, index) => {
     const chip = document.createElement('li');
-    chip.className = 'saved-chip';
+    const isCurrent = Boolean(weather && isSameCity(fav, weather.place));
+    chip.className = isCurrent ? 'saved-chip saved-chip--active' : 'saved-chip';
 
     const loadButton = document.createElement('button');
     loadButton.type = 'button';
     loadButton.className = 'saved-chip-load';
+    if (isCurrent) loadButton.setAttribute('aria-current', 'true');
     loadButton.innerHTML = `${PIN_ICON}<span class="saved-chip-name"></span>`;
     loadButton.querySelector('.saved-chip-name').textContent = fav.label;
     loadButton.addEventListener('click', () => {
+      setSavedMenuOpen(false);
       loadWeather(async () => ({ ...fav }));   // stored coordinates — no geocoding
     });
 
@@ -916,7 +938,8 @@ function renderFavourites() {
     removeButton.className = 'saved-chip-remove';
     removeButton.innerHTML = CROSS_ICON;
     removeButton.setAttribute('aria-label', `Remove ${fav.label} from saved cities`);
-    removeButton.addEventListener('click', () => {
+    removeButton.addEventListener('click', (event) => {
+      event.stopPropagation();
       const hadFocus = document.activeElement === removeButton;
       removeFavourite(fav);
       if (hadFocus) focusAfterRemove(index);
@@ -926,6 +949,23 @@ function renderFavourites() {
     savedList.append(chip);
   });
 }
+
+savedToggle.addEventListener('click', () => {
+  setSavedMenuOpen(savedMenu.hidden);
+});
+
+document.addEventListener('click', (event) => {
+  if (!savedMenu.hidden && !savedDropdown.contains(event.target)) {
+    setSavedMenuOpen(false);
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !savedMenu.hidden) {
+    setSavedMenuOpen(false);
+    savedToggle.focus();
+  }
+});
 
 saveButton.addEventListener('click', addCurrentCity);
 
@@ -961,6 +1001,13 @@ searchErrorChip.addEventListener('animationend', (event) => {
 /* --------------------------------------------------------------------------
    First paint
    -------------------------------------------------------------------------- */
+
+// Always open at the top of the page on reload/hard refresh instead of
+// letting the browser jump back to a previous scroll position once cards load.
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+window.scrollTo(0, 0);
 
 updateUnitToggle();
 renderFavourites();

@@ -50,6 +50,38 @@
             </span>
             <span class="location-label">Use my location</span>
           </button>
+
+          <!-- Week 4: saved-cities dropdown beside Use my location so saved
+               cities never push the current weather card down the page. -->
+          <div class="saved-dropdown" id="saved-dropdown">
+            <button
+              class="saved-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="saved-menu"
+              aria-haspopup="true"
+            >
+              <span class="saved-icon-badge" aria-hidden="true">
+                <svg class="saved-toggle-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3.6l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z"/>
+                </svg>
+              </span>
+              <span class="saved-toggle-label">Saved</span>
+              <span class="saved-count" hidden>0</span>
+              <svg class="saved-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            <div class="saved-menu" id="saved-menu" role="region" aria-label="Saved cities" hidden>
+              <div class="saved-menu-head">
+                <span class="saved-menu-title">Saved cities</span>
+                <span class="saved-menu-limit"></span>
+              </div>
+              <p class="saved-empty">No saved cities yet — click <strong>Save city</strong> on any forecast.</p>
+              <ul class="saved-list" id="saved-list"></ul>
+            </div>
+          </div>
         </div>
       </form>
 
@@ -59,13 +91,6 @@
         <span class="status-spinner" aria-hidden="true"></span>
         <span class="status-text"></span>
       </p>
-
-      <!-- Week 4: saved-city chips. Empty until a city is saved — then each
-           chip reloads its stored coordinates with one click, no typing.
-           The list lives in localStorage, so it survives closing the tab. -->
-      <nav class="saved" aria-label="Saved cities" hidden>
-        <ul class="saved-list" id="saved-list"></ul>
-      </nav>
     </header>
 
     <main class="app-main">
@@ -132,7 +157,7 @@
     </main>
 
     <footer class="app-footer">
-      <p>Live weather from the free Open-Meteo API · saved cities are remembered by your browser, never sent anywhere.</p>
+      <p>Built by Nitin Katkam · SkillMe Full Stack Engineer Internship</p>
     </footer>
 
   </div>
