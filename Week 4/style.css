@@ -727,6 +727,28 @@ body[data-condition='rainy'] {
   background: linear-gradient(90deg, rgba(75, 135, 245, 0.85), rgba(47, 111, 228, 0.85));
 }
 
+/* Week 4 saved/removed variants: same glassmorphic top-right toast, with
+   emerald green for saved cities and soft rose for removed cities. */
+.search-error--success .search-error-badge {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.13);
+  border-color: rgba(22, 163, 74, 0.28);
+}
+
+.search-error--success .search-error-progress {
+  background: linear-gradient(90deg, rgba(34, 197, 94, 0.88), rgba(16, 185, 129, 0.88));
+}
+
+.search-error--removed .search-error-badge {
+  color: #be123c;
+  background: rgba(225, 29, 72, 0.12);
+  border-color: rgba(225, 29, 72, 0.24);
+}
+
+.search-error--removed .search-error-progress {
+  background: linear-gradient(90deg, rgba(225, 29, 72, 0.82), rgba(244, 63, 94, 0.82));
+}
+
 .search-error-body {
   flex: 1;
   min-width: 0;

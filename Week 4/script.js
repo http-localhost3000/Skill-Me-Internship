@@ -353,6 +353,7 @@ const searchButton = document.querySelector('.search-button');
 const locationButton = document.querySelector('.location-button');
 const searchError = document.querySelector('#search-error');
 const searchErrorChip = searchError.querySelector('.search-error-chip');
+const searchErrorBadge = searchError.querySelector('.search-error-badge');
 const searchErrorTitle = searchError.querySelector('.search-error-title');
 const searchErrorText = searchError.querySelector('.search-error-text');
 const searchErrorClose = searchError.querySelector('.search-error-close');
@@ -615,6 +616,15 @@ for (const button of unitButtons) {
 
 let errorHideTimer = null;
 
+const TOAST_ICONS = {
+  error: '<svg class="search-error-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor" stroke="none"/></svg>',
+  info: '<svg class="search-error-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.6" fill="currentColor" stroke="none"/></svg>',
+  success: '<svg class="search-error-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/></svg>',
+  removed: '<svg class="search-error-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>',
+};
+
+const TOAST_VARIANTS = ['search-error--info', 'search-error--success', 'search-error--removed'];
+
 function splitErrorMessage(message) {
   const [rawTitle, ...rest] = message.split(' — ');
   const rawDetail = rest.join(' — ');
@@ -636,13 +646,18 @@ function finishClearSearchError() {
 }
 
 // variant 'error' (default) shakes the search field and paints the badge
-// red; variant 'info' (used by Week 4's "saved cities full" notice) stays
-// calm — blue badge, no shake, no focus stealing.
+// red; 'info', 'success', and 'removed' stay calm — no shake, no focus
+// stealing, and polite live-region announcements.
 function showSearchError(message, variant = 'error') {
   clearTimeout(errorHideTimer);
   errorHideTimer = null;
-  searchError.classList.remove('search-error--closing');
-  searchError.classList.toggle('search-error--info', variant === 'info');
+  searchError.classList.remove('search-error--closing', ...TOAST_VARIANTS);
+  if (variant !== 'error') searchError.classList.add(`search-error--${variant}`);
+
+  const isError = variant === 'error';
+  searchError.setAttribute('role', isError ? 'alert' : 'status');
+  searchError.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+  searchErrorBadge.innerHTML = TOAST_ICONS[variant] ?? TOAST_ICONS.error;
 
   const { title, detail } = splitErrorMessage(message);
   searchErrorTitle.textContent = title;
@@ -654,14 +669,14 @@ function showSearchError(message, variant = 'error') {
   searchError.dataset.sticky = String(isSticky);
   searchError.hidden = false;
 
-  // Restart the entrance and progress animations cleanly on repeated errors
+  // Restart the entrance and progress animations cleanly on repeated toasts
   searchErrorChip.style.animation = 'none';
   searchErrorProgress.style.animation = 'none';
   void searchErrorChip.offsetWidth;
   searchErrorChip.style.animation = '';
   searchErrorProgress.style.animation = '';
 
-  if (variant !== 'info') {
+  if (isError) {
     searchField.classList.remove('search-field--error');
     void searchField.offsetWidth;   // force a reflow so the shake replays on every failed submit
     searchField.classList.add('search-field--error');
@@ -710,19 +725,6 @@ function endLoading() {
   // Also on a failed load: whatever is still on screen decides whether the
   // Save button is armed again or stays in its "Saved" state.
   updateSaveButton();
-}
-
-// A short confirmation in the status line. That line is a polite live
-// region, so screen readers hear "Saved" without focus being moved.
-let announceTimer = null;
-
-function announce(message) {
-  clearTimeout(announceTimer);
-  statusText.textContent = message;
-  announceTimer = setTimeout(() => {
-    // A load that started meanwhile owns the line now — leave its message.
-    if (statusText.textContent === message) statusText.textContent = '';
-  }, 4000);
 }
 
 
@@ -862,7 +864,7 @@ function addCurrentCity() {
   saveStored(STORAGE_KEYS.favourites, favourites);
   renderFavourites();
   updateSaveButton();
-  announce(`${place.label} saved`);
+  showSearchError(`${place.label} saved — added to your saved cities.`, 'success');
 }
 
 function removeFavourite(target) {
@@ -870,7 +872,7 @@ function removeFavourite(target) {
   saveStored(STORAGE_KEYS.favourites, favourites);
   renderFavourites();
   updateSaveButton();   // removing the displayed city re-arms the Save button
-  announce(`${target.label} removed`);
+  showSearchError(`${target.label} removed — cleared from your saved cities.`, 'removed');
 }
 
 // A removed chip takes its own buttons — and the keyboard focus on them —
