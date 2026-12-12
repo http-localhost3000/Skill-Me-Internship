@@ -76,13 +76,11 @@
         <h2 class="section-title" id="current-title">Current weather</h2>
         <article class="current-card">
           <span class="current-icon" aria-hidden="true"></span>
+          <!-- Week 4: the Save city button sits in the top-right corner of the
+               card and stores the displayed city in localStorage -->
+          <button class="save-button" type="button"></button>
           <div class="current-details">
-            <!-- Week 4: the Save city button stores the displayed city in
-                 localStorage; the chips under the search bar reload it -->
-            <div class="city-row">
-              <h3 class="current-city"></h3>
-              <button class="save-button" type="button"></button>
-            </div>
+            <h3 class="current-city"></h3>
             <p class="current-date"></p>
             <div class="temp-row">
               <p class="current-temp">
