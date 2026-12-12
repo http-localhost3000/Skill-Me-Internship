@@ -1,6 +1,6 @@
 # Breeze — Weather App · Week 2
 
-**Live website:** https://http-localhost3000.github.io/Skill-Me-Internship/  
+**Live website:** https://http-localhost3000.github.io/Skill-Me-Internship/Week%202/  
 **Demo video:** https://drive.google.com/file/d/1XZS4FRftiFmefxQezkuFOVWSd4bup86F/view?usp=sharing
 
 Week 2 of the SkillMe Full Stack internship: the Week 1 layout is now **rendered entirely from data** by vanilla JavaScript, with a working °C/°F toggle and a live search field. This is the "separate data from display" step on the way to a real weather API.
@@ -52,7 +52,7 @@ python -m http.server 8000
 ## Project structure
 
 ```
-week-2/
+Week 2/
 ├── index.html      # shells and hooks — no weather values, no forecast cards
 ├── style.css       # Week 1 design system + toggle, error and sky themes
 ├── script.js       # sampleWeather, renderers, emoji + conversion helpers, events

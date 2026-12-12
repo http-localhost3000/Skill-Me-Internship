@@ -56,6 +56,16 @@ Also verified in the browser: a full list shows the "Saved cities are full" info
 - `matchMedia` listeners so phone-width text and chart labels adapt live to viewport changes
 - Pure CSS for the bar chart: flex columns, percentage heights, `prefers-reduced-motion` respected
 
+## Project structure
+
+```
+Week 4/
+├── index.html      # shells and hooks + Save city button, Saved dropdown and hourly chart
+├── style.css       # Week 3 design system + top-right Save card grid, dropdown, toasts and bar chart
+├── script.js       # localStorage persistence, duplicate check, dropdown, hourly chart and top scroll reset
+└── docs/           # feature screenshots, mobile views and walkthrough demo video
+```
+
 ## Run it locally
 
 Any static server from the repo root, e.g. `python -m http.server 8000`, then open `http://localhost:8000/Week 4/`.

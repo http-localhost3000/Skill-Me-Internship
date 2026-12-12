@@ -1,6 +1,6 @@
 # Breeze — Weather App
 
-**Live demo:** https://http-localhost3000.github.io/Skill-Me-Internship/
+**Live demo:** https://http-localhost3000.github.io/Skill-Me-Internship/Week%201/
 
 A calm, clean weather app built as the **Week 1 milestone** of the SkillMe Full Stack Engineer internship: the static layout with sample data, structured so real data can be plugged in during later weeks.
 
@@ -56,11 +56,11 @@ python -m http.server 8000
 ## Project structure
 
 ```
-week-1/
+Week 1/
 ├── index.html      # page structure: search, current weather, 7-day forecast
 ├── style.css       # design tokens + all styling (flexbox, CSS variables)
 ├── script.js       # placeholder for live data in a later week
-└── docs/           # screenshots
+└── docs/           # screenshots and planning sketch
 ```
 
 ## What's next

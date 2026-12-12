@@ -1,6 +1,6 @@
 # Breeze — Weather App · Week 3
 
-**Live website:** https://http-localhost3000.github.io/Skill-Me-Internship/  
+**Live website:** https://http-localhost3000.github.io/Skill-Me-Internship/Week%203/  
 **Demo video:** https://drive.google.com/file/d/1yWG-S3eXBsMuQLzxZJQLLymdDhZ9eY5a/view?usp=drive_link
 
 Week 3 of the SkillMe Full Stack internship: the Week 2 dashboard now runs on **live data from the Open-Meteo API** — no API key needed. Search any city and get its real current weather and 7-day forecast, with proper loading, not-found and network-error states.
@@ -56,7 +56,7 @@ Serving over localhost (or any https) also makes the "Use my location" button wo
 ## Project structure
 
 ```
-week-3/
+Week 3/
 ├── index.html      # shells and hooks + the location button and status line
 ├── style.css       # Week 2 design system + loading/dimmed/disabled states
 ├── script.js       # API chain, WMO code table, adapter, renderers, events
